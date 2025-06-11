@@ -1,0 +1,62 @@
+version: "3.7"
+
+services:
+   mosquitto:
+      image: eclipse-mosquitto
+      hostname: mosquitto
+      container_name: mosquitto
+      restart: unless-stopped
+      ports:
+         - "1883:1883"
+         - "9001:9001"
+      environment:
+         - MOSQUITTO_USER
+         - MOSQUITTO_PASSWORD
+
+      volumes:
+         - mosquitto_data:/mosquitto/data
+         - mosquitto_log:/mosquitto/log
+         - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+      networks:
+         - mqtt_network
+
+   ros2_humble:
+      image: osrf/ros:humble-desktop
+      container_name: ros2_smautocaby
+
+      environment:
+         - MOSQUITTO_USER
+         - MOSQUITTO_PASSWORD
+         - ROS_DOMAIN_ID=50
+         - ROS_LOCALHOST_ONLY=1
+
+         ############# per linux gui #############
+         - DISPLAY=${DISPLAY} # per linux gui
+         - QT_X11_NO_MITSHM=1 # per linux gui
+         - XAUTHORITY=/tmp/.podman.xauth # per linux gui
+         - DISPLAY=:0 # per linux gui
+
+         # - DISPLAY=host.docker.internal:0 # per windows
+
+      volumes:
+         - /root/ros2_ws:/ros2_ws:rw # per linux gui
+         - /tmp/.X11-unix:/tmp/.X11-unix:rw # per linux gui
+         - /tmp/.podman.xauth:/tmp/.podman.xauth:rw # per linux gui
+
+      networks:
+         - mqtt_network
+      privileged: true
+      command: bash -c "source /opt/ros/humble/setup.bash && cd /ros2_ws && exec bash"
+      depends_on:
+         - mosquitto
+      tty: true
+      stdin_open: true
+
+volumes:
+   mosquitto_data:
+   mosquitto_log:
+
+networks:
+   mqtt_network:
+      driver: bridge
