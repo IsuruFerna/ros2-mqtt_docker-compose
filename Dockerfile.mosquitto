@@ -1,0 +1,8 @@
+# Start from the official Eclipse Mosquitto image
+FROM eclipse-mosquitto:latest
+
+# Install bash (since Alpine doesn't have it)
+RUN apk add --no-cache bash vim
+
+# Optionally, you can update PATH (not really needed, but shown here)
+# ENV PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
