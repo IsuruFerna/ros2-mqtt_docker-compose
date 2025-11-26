@@ -9,7 +9,8 @@ services:
       restart: unless-stopped
       ports:
          - "1883:1883"
-         - "9001:9001"
+         - "8083:8083"
+
       environment:
          - MOSQUITTO_USER
          - MOSQUITTO_PASSWORD
@@ -25,6 +26,7 @@ services:
    ros2_humble:
       image: osrf/ros:humble-desktop
       container_name: ros2_smautocaby
+      working_dir: /ros2_ws
 
       environment:
          - MOSQUITTO_USER
@@ -35,20 +37,32 @@ services:
          ############# per linux gui #############
          - DISPLAY=${DISPLAY} # per linux gui
          - QT_X11_NO_MITSHM=1 # per linux gui
-         - XAUTHORITY=/tmp/.podman.xauth # per linux gui
-         - DISPLAY=:0 # per linux gui
+         # - XAUTHORITY=/tmp/.podman.xauth # per linux gui
+         # - DISPLAY=:0 # per linux gui
 
          # - DISPLAY=host.docker.internal:0 # per windows
 
       volumes:
-         - /root/ros2_ws:/ros2_ws:rw # per linux gui
+         - ./ros2_ws:/ros2_ws:rw # per linux gui
          - /tmp/.X11-unix:/tmp/.X11-unix:rw # per linux gui
-         - /tmp/.podman.xauth:/tmp/.podman.xauth:rw # per linux gui
+         # - /tmp/.podman.xauth:/tmp/.podman.xauth:rw # per linux gui
+
+      dns:
+         - 8.8.8.8
+         - 8.8.4.4
 
       networks:
          - mqtt_network
       privileged: true
-      command: bash -c "source /opt/ros/humble/setup.bash && cd /ros2_ws && exec bash"
+      # command: bash -c "source /opt/ros/humble/setup.bash && cd /ros2_ws && exec bash"
+
+      command: >
+         bash -c "
+         source /opt/ros/humble/setup.bash &&
+         cd /ros2_ws &&
+         exec bash
+         "
+
       depends_on:
          - mosquitto
       tty: true
