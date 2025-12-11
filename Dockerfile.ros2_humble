@@ -11,12 +11,9 @@ RUN apt-get update && \
     apt-get install -y ros-humble-smach && \
     apt-get install -y ros-humble-smach-ros && \
     apt update && apt install -y python3-pip && \
+    apt-get install -y python3-paho-mqtt
     
-# pip install -y paho-mqtt && \
-# pip install -y pymodbus
-    
-RUN apt-get install -y python3-paho-mqtt
 
-RUN rm -rf /var/lib/apt/lists/*
+# RUN rm -rf /var/lib/apt/lists/*
 # → next layer removes those 120 MB → final image ~4.0 GB   ros2_humble:
     
