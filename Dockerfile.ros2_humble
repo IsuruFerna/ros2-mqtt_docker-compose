@@ -7,12 +7,19 @@ FROM osrf/ros:humble-desktop
 #     apt-get update && \
 #     apt-get install -y neovim git curl fuse && \
 #     # apt-get clean && rm -rf /var/lib/apt/lists/*
+
 RUN apt-get update && \
     apt-get install -y ros-humble-smach && \
-    apt-get install -y ros-humble-smach-ros && \
-    apt update && apt install -y python3-pip && \
-    apt-get install -y python3-paho-mqtt
+    apt-get install -y ros-humble-smach-ros 
     
+    # && \
+    # apt update && apt install -y python3-pip && \
+    # apt-get install -y python3-paho-mqtt
+
+RUN apt-get install -y python3-pip && \
+    pip install --upgrade paho-mqtt && \
+    pip install pymodbus
+
 
 # RUN rm -rf /var/lib/apt/lists/*
 # → next layer removes those 120 MB → final image ~4.0 GB   ros2_humble:
