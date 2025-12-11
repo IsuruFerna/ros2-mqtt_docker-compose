@@ -5,7 +5,7 @@ services:
          dockerfile: Dockerfile.mosquitto
 
       hostname: mosquitto
-      container_name: mosquitto
+      container_name: mosquitto-test1
       restart: unless-stopped
       ports:
          - "1883:1883"
@@ -24,8 +24,11 @@ services:
          - mqtt_network
 
    ros2_humble:
-      image: osrf/ros:humble-desktop
-      container_name: ros2_smautocaby
+      build:
+        context: .
+        dockerfile: Dockerfile.ros2_humble
+
+      container_name: ros2_test1
       working_dir: /ros2_ws
 
       environment:
@@ -46,6 +49,11 @@ services:
          - ./ros2_ws:/ros2_ws:rw # per linux gui
          - /tmp/.X11-unix:/tmp/.X11-unix:rw # per linux gui
          # - /tmp/.podman.xauth:/tmp/.podman.xauth:rw # per linux gui
+       
+         # use your nvim config in to the container
+         - ~/.config/nvim:/root/.config/nvim:ro
+         - ~/.local/share/nvim:/root/.local/share/nvim
+         - ~/.cache/nvim:/root/.cache/nvim
 
       dns:
          - 8.8.8.8
